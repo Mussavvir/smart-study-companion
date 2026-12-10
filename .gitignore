@@ -5,3 +5,4 @@ venv/
 .venv/
 env/.venv313/
 .venv313/
+.vscode/
