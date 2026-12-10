@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Study Companion</title>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#6b7385;--pri:#4f46e5;--pri2:#eef0ff;--ok:#16a34a;--bad:#dc2626;--bd:#e3e6ef}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--text:#e8ebf5;--muted:#9aa3bb;--pri:#818cf8;--pri2:#23284a;--bd:#2a3050}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+button,input{font:inherit}
+.hidden{display:none!important}
+.auth{max-width:380px;margin:8vh auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:28px}
+.auth h1{margin:0 0 4px;font-size:22px}.auth p{color:var(--muted);margin:0 0 18px;font-size:14px}
+input[type=text],input[type=email],input[type=password]{width:100%;padding:11px 12px;margin-bottom:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--text)}
+.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--pri);border:1px solid var(--bd)}
+.btn.full{width:100%}.link{color:var(--pri);cursor:pointer;font-size:14px;text-align:center;margin-top:12px}
+.err{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:6px}
+.app{display:grid;grid-template-columns:300px 1fr;height:100vh}
+.side{background:var(--card);border-right:1px solid var(--bd);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:18px}
+.side h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.brand{font-weight:700;font-size:17px}
+.doc{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:7px 9px;background:var(--bg);border-radius:8px;margin-bottom:6px;gap:8px}
+.doc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.doc b{cursor:pointer;color:var(--bad)}
+.topic{font-size:13px;margin-bottom:8px}.bar{height:6px;background:var(--bd);border-radius:4px;margin-top:3px;overflow:hidden}
+.bar i{display:block;height:100%}
+.main{display:flex;flex-direction:column;height:100vh}
+.top{padding:12px 20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;background:var(--card)}
+.msgs{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.m{max-width:780px;padding:11px 14px;border-radius:14px;line-height:1.55;font-size:15px}
+.m.user{align-self:flex-end;background:var(--pri);color:#fff}
+.m.bot{align-self:flex-start;background:var(--card);border:1px solid var(--bd)}
+.m.bot p{margin:0 0 8px}.m.bot ul,.m.bot ol{margin:4px 0 8px 18px;padding:0}
+.chips{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.chip{font-size:11px;background:var(--pri2);color:var(--pri);padding:3px 8px;border-radius:99px}
+.quick{display:flex;gap:8px;padding:0 20px 8px;flex-wrap:wrap}
+.input{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--bd);background:var(--card)}
+.input input{flex:1;margin:0}
+.muted{color:var(--muted);font-size:13px}
+@media(max-width:760px){.app{grid-template-columns:1fr;height:auto}.side{border-right:0;border-bottom:1px solid var(--bd)}.main{height:90vh}}
+</style>
+</head>
+<body>
+
+<div id="auth" class="auth">
+  <h1>📚 Smart Study Companion</h1>
+  <p>Apne notes upload karein. AI agent quiz leta hai, weak topics track karta hai aur revision plan banata hai.</p>
+  <input id="a-name" type="text" placeholder="Name" class="hidden">
+  <input id="a-email" type="email" placeholder="Email">
+  <input id="a-pass" type="password" placeholder="Password (min 6)">
+  <div class="err" id="a-err"></div>
+  <button class="btn full" id="a-btn">Login</button>
+  <div class="link" id="a-toggle">Account nahi hai? Sign up</div>
+</div>
+
+<div id="app" class="app hidden">
+  <aside class="side">
+    <div class="brand">📚 Study Companion</div>
+    <div>
+      <h3>My Notes (RAG)</h3>
+      <div id="docs"></div>
+      <input type="file" id="file" accept=".pdf,.txt,.md" class="hidden">
+      <button class="btn full" id="upload-btn">+ Upload PDF / TXT</button>
+      <div class="muted" id="up-status" style="margin-top:6px"></div>
+    </div>
+    <div>
+      <h3>Topic performance</h3>
+      <div id="topics" class="muted">Abhi koi quiz nahi diya.</div>
+    </div>
+  </aside>
+  <section class="main">
+    <div class="top"><span id="hello"></span>
+      <span><button class="btn ghost" id="clear">Clear chat</button> <button class="btn ghost" id="logout">Logout</button></span></div>
+    <div class="msgs" id="msgs"></div>
+    <div class="quick">
+      <button class="btn ghost" data-q="Mere notes mein kaun kaun se topics hain? Short summary do.">📄 Summarize my notes</button>
+      <button class="btn ghost" data-q="Mera quiz lo, 5 questions.">📝 Quiz me</button>
+      <button class="btn ghost" data-q="Mere weak topics kaun se hain?">📉 Weak topics</button>
+      <button class="btn ghost" data-q="Mera exam 15 din baad hai, meri tayari karwao.">🗓️ Revision plan</button>
+    </div>
+    <div class="input"><input id="msg" type="text" placeholder="Sawal poochein ya quiz ke jawab dein (e.g. 1:A, 2:C)..."><button class="btn" id="send">Send</button></div>
+  </section>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+let token = localStorage.getItem("token");
+let mode = "login";
+
+async function api(path, opts = {}) {
+  opts.headers = Object.assign({}, opts.headers || {});
+  if (token) opts.headers["Authorization"] = "Bearer " + token;
+  const r = await fetch("/api" + path, opts);
+  if (r.status === 401 && token) { logout(); throw new Error("Session expire"); }
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail || "Error");
+  return data;
+}
+
+function toggleMode() {
+  mode = mode === "login" ? "signup" : "login";
+  $("a-name").classList.toggle("hidden", mode === "login");
+  $("a-btn").textContent = mode === "login" ? "Login" : "Sign up";
+  $("a-toggle").textContent = mode === "login" ? "Account nahi hai? Sign up" : "Pehle se account hai? Login";
+  $("a-err").textContent = "";
+}
+$("a-toggle").onclick = toggleMode;
+
+$("a-btn").onclick = async () => {
+  $("a-err").textContent = "";
+  try {
+    const body = { email: $("a-email").value, password: $("a-pass").value };
+    if (mode === "signup") body.name = $("a-name").value || "Student";
+    const d = await api("/" + mode, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    token = d.token; localStorage.setItem("token", token); localStorage.setItem("name", d.name);
+    start();
+  } catch (e) { $("a-err").textContent = e.message; }
+};
+
+function logout() { token = null; localStorage.clear(); $("app").classList.add("hidden"); $("auth").classList.remove("hidden"); }
+$("logout").onclick = logout;
+
+function addMsg(role, text, tools) {
+  const d = document.createElement("div");
+  d.className = "m " + (role === "user" ? "user" : "bot");
+  d.innerHTML = role === "user" ? text.replace(/</g, "&lt;") : marked.parse(text || "");
+  if (tools && tools.length) {
+    const c = document.createElement("div"); c.className = "chips";
+    tools.forEach(t => { const s = document.createElement("span"); s.className = "chip"; s.textContent = "🔧 " + t.tool; c.appendChild(s); });
+    d.appendChild(c);
+  }
+  $("msgs").appendChild(d); $("msgs").scrollTop = $("msgs").scrollHeight;
+  return d;
+}
+
+async function send(text) {
+  text = (text || $("msg").value).trim(); if (!text) return;
+  $("msg").value = ""; addMsg("user", text);
+  const wait = addMsg("bot", "_Agent soch raha hai..._");
+  try {
+    const d = await api("/chat", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ message: text }) });
+    wait.remove(); addMsg("bot", d.reply, d.tools_used); loadTopics();
+  } catch (e) { wait.remove(); addMsg("bot", "⚠️ " + e.message); }
+}
+$("send").onclick = () => send();
+$("msg").onkeydown = e => { if (e.key === "Enter") send(); };
+document.querySelectorAll(".quick button").forEach(b => b.onclick = () => send(b.dataset.q));
+$("clear").onclick = async () => { await api("/chat/history", { method: "DELETE" }); $("msgs").innerHTML = ""; greet(); };
+
+async function loadDocs() {
+  const docs = await api("/documents");
+  $("docs").innerHTML = docs.length ? "" : '<div class="muted">Koi file upload nahi hui.</div>';
+  docs.forEach(d => {
+    const el = document.createElement("div"); el.className = "doc";
+    el.innerHTML = `<span title="${d.filename}">${d.filename}</span><b title="Delete">✕</b>`;
+    el.querySelector("b").onclick = async () => { await api("/documents/" + encodeURIComponent(d.filename), { method: "DELETE" }); loadDocs(); };
+    $("docs").appendChild(el);
+  });
+}
+$("upload-btn").onclick = () => $("file").click();
+$("file").onchange = async () => {
+  const f = $("file").files[0]; if (!f) return;
+  $("up-status").textContent = "Processing... (pehli baar model download mein thora time lagta hai)";
+  const fd = new FormData(); fd.append("file", f);
+  try { const d = await api("/documents", { method: "POST", body: fd }); $("up-status").textContent = `✅ ${d.chunks} chunks save hue`; loadDocs(); }
+  catch (e) { $("up-status").textContent = "❌ " + e.message; }
+  $("file").value = "";
+};
+
+async function loadTopics() {
+  const t = await api("/weak-topics");
+  if (!t.length) return;
+  $("topics").innerHTML = "";
+  t.forEach(x => {
+    const el = document.createElement("div"); el.className = "topic";
+    const col = x.accuracy >= 70 ? "var(--ok)" : "var(--bad)";
+    el.innerHTML = `${x.topic} <span class="muted">${x.accuracy}% (${x.correct}/${x.attempts})</span><div class="bar"><i style="width:${x.accuracy}%;background:${col}"></i></div>`;
+    $("topics").appendChild(el);
+  });
+}
+
+function greet() { addMsg("bot", "Assalam o Alaikum! 👋 Pehle left side se apne notes (PDF) upload karein, phir mujh se sawal poochein, quiz lein, ya exam ki tayari karwayein."); }
+
+async function start() {
+  $("auth").classList.add("hidden"); $("app").classList.remove("hidden");
+  $("hello").textContent = "Hi, " + (localStorage.getItem("name") || "Student");
+  $("msgs").innerHTML = "";
+  try {
+    const h = await api("/chat/history");
+    if (!h.length) greet(); else h.forEach(m => addMsg(m.role === "user" ? "user" : "bot", m.content));
+    loadDocs(); loadTopics();
+  } catch (e) {}
+}
+if (token) start();
+</script>
+</body>
+</html>
