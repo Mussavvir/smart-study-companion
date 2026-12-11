@@ -6,68 +6,93 @@
 <title>Smart Study Companion</title>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
-:root{--bg:#f6f7fb;--card:#fff;--text:#1d2433;--muted:#6b7385;--pri:#4f46e5;--pri2:#eef0ff;--ok:#16a34a;--bad:#dc2626;--bd:#e3e6ef}
-@media(prefers-color-scheme:dark){:root{--bg:#0f1220;--card:#181c2e;--text:#e8ebf5;--muted:#9aa3bb;--pri:#818cf8;--pri2:#23284a;--bd:#2a3050}}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
-button,input{font:inherit}
-.hidden{display:none!important}
-.auth{max-width:380px;margin:8vh auto;background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:28px}
-.auth h1{margin:0 0 4px;font-size:22px}.auth p{color:var(--muted);margin:0 0 18px;font-size:14px}
-input[type=text],input[type=email],input[type=password]{width:100%;padding:11px 12px;margin-bottom:10px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--text)}
-.btn{background:var(--pri);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer}
-.btn.ghost{background:transparent;color:var(--pri);border:1px solid var(--bd)}
-.btn.full{width:100%}.link{color:var(--pri);cursor:pointer;font-size:14px;text-align:center;margin-top:12px}
-.err{color:var(--bad);font-size:13px;min-height:18px;margin-bottom:6px}
-.app{display:grid;grid-template-columns:300px 1fr;height:100vh}
-.side{background:var(--card);border-right:1px solid var(--bd);padding:16px;overflow:auto;display:flex;flex-direction:column;gap:18px}
-.side h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
-.brand{font-weight:700;font-size:17px}
-.doc{display:flex;justify-content:space-between;align-items:center;font-size:13px;padding:7px 9px;background:var(--bg);border-radius:8px;margin-bottom:6px;gap:8px}
-.doc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.doc b{cursor:pointer;color:var(--bad)}
-.topic{font-size:13px;margin-bottom:8px}.bar{height:6px;background:var(--bd);border-radius:4px;margin-top:3px;overflow:hidden}
-.bar i{display:block;height:100%}
-.main{display:flex;flex-direction:column;height:100vh}
-.top{padding:12px 20px;border-bottom:1px solid var(--bd);display:flex;justify-content:space-between;align-items:center;background:var(--card)}
-.msgs{flex:1;overflow:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
-.m{max-width:780px;padding:11px 14px;border-radius:14px;line-height:1.55;font-size:15px}
-.m.user{align-self:flex-end;background:var(--pri);color:#fff}
-.m.bot{align-self:flex-start;background:var(--card);border:1px solid var(--bd)}
-.m.bot p{margin:0 0 8px}.m.bot ul,.m.bot ol{margin:4px 0 8px 18px;padding:0}
-.chips{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
-.chip{font-size:11px;background:var(--pri2);color:var(--pri);padding:3px 8px;border-radius:99px}
-.quick{display:flex;gap:8px;padding:0 20px 8px;flex-wrap:wrap}
-.input{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--bd);background:var(--card)}
-.input input{flex:1;margin:0}
-.muted{color:var(--muted);font-size:13px}
-@media(max-width:760px){.app{grid-template-columns:1fr;height:auto}.side{border-right:0;border-bottom:1px solid var(--bd)}.main{height:90vh}}
+/* Modern study workspace theme */
+:root{
+  --bg:#f4f7fb;
+  --card:#ffffff;
+  --text:#172033;
+  --muted:#78839a;
+  --pri:#6258d9;
+  --pri2:#eeedff;
+  --ok:#20b486;
+  --bad:#e86666;
+  --bd:#e7eaf2;
+  --shadow:0 18px 50px rgba(41,49,79,.10);
+}
+@media(prefers-color-scheme:dark){:root{--bg:#101321;--card:#181c2d;--text:#edf0fa;--muted:#9da7bf;--pri:#8c83ef;--pri2:#29284a;--bd:#2d334a;--shadow:0 18px 50px rgba(0,0,0,.24)}}
+body{background:radial-gradient(circle at 20% 0%,rgba(98,88,217,.10),transparent 28%),var(--bg);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input{transition:.18s ease}
+.auth{width:min(920px,calc(100% - 32px));max-width:none;margin:7vh auto;display:grid;grid-template-columns:1fr 390px;padding:0;border-radius:24px;overflow:hidden;box-shadow:var(--shadow);border:1px solid rgba(255,255,255,.6)}
+.auth h1{font-size:36px;letter-spacing:-.03em}.auth p{font-size:15px;line-height:1.7}
+.auth-hero{min-height:520px;padding:54px 48px;color:#fff;background:linear-gradient(145deg,#554ec1,#8176ef 58%,#9a8ef3);position:relative;overflow:hidden}
+.auth-hero:before,.auth-hero:after{content:"";position:absolute;border-radius:999px;background:rgba(255,255,255,.10)}
+.auth-hero:before{width:260px;height:260px;right:-120px;top:-100px}.auth-hero:after{width:180px;height:180px;left:-80px;bottom:-70px}
+.auth-hero>*{position:relative;z-index:1}.auth-hero h1{margin:12px 0}.auth-hero p{color:rgba(255,255,255,.78);max-width:410px}
+.auth-badge{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px;font-weight:700}
+.hero-feature{display:flex;align-items:center;gap:12px;margin:14px 0;padding:13px 14px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:rgba(255,255,255,.08);backdrop-filter:blur(8px)}
+.hero-feature b{display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:rgba(255,255,255,.16);font-size:16px}.hero-feature span{display:block;font-size:12px;color:rgba(255,255,255,.7);margin-top:2px}
+.auth-form{background:var(--card);padding:46px 38px}.auth-form h2{margin:0 0 6px;font-size:26px}.auth-form .auth-sub{color:var(--muted);margin-bottom:24px}
+input[type=text],input[type=email],input[type=password]{height:48px;margin-bottom:12px;border-radius:12px;border:1px solid var(--bd);padding:0 14px;background:var(--bg)}
+input:focus{outline:none;border-color:var(--pri)!important;box-shadow:0 0 0 4px rgba(98,88,217,.10)}
+.btn{border-radius:11px;padding:11px 16px;font-weight:700;box-shadow:0 8px 20px rgba(98,88,217,.16)}
+.btn:hover{transform:translateY(-1px);filter:brightness(1.03)}.btn:active{transform:translateY(0)}
+.btn.ghost{box-shadow:none;color:var(--text);border-color:var(--bd);background:var(--card)}
+.link{margin-top:16px}.err{margin:2px 0 8px}
+.app{grid-template-columns:278px 1fr;background:var(--bg)}
+.side{padding:20px 16px;background:rgba(255,255,255,.92);border-right:1px solid var(--bd);gap:20px}
+@media(prefers-color-scheme:dark){.side{background:rgba(24,28,45,.96)}}
+.brand{height:46px;display:flex;align-items:center;padding:0 10px;font-size:18px}.brand:before{content:"✦";display:grid;place-items:center;width:36px;height:36px;margin-right:10px;border-radius:12px;color:#fff;background:linear-gradient(135deg,var(--pri),#9b83eb);box-shadow:0 8px 18px rgba(98,88,217,.22)}
+.side h3{font-size:11px;margin:0 0 10px}.side>div{border-radius:14px}
+.doc{height:42px;padding:8px 10px;border:1px solid var(--bd);background:var(--card);border-radius:10px}.doc b{display:grid;place-items:center;width:24px;height:24px;border-radius:7px;background:rgba(232,102,102,.09)}
+.topic{padding:10px;background:var(--card);border:1px solid var(--bd);border-radius:10px}.bar{height:5px}.bar i{border-radius:4px}
+.main{min-width:0}.top{height:70px;padding:0 24px;background:rgba(255,255,255,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--bd)}
+@media(prefers-color-scheme:dark){.top{background:rgba(24,28,45,.82)}}
+#hello{font-weight:700}.top .btn.ghost{padding:8px 11px;font-size:13px}
+.msgs{padding:24px clamp(18px,5vw,64px);gap:14px;background:linear-gradient(180deg,rgba(98,88,217,.025),transparent)}
+.m{max-width:min(760px,82%);padding:13px 16px;line-height:1.65;font-size:14px;box-shadow:0 5px 18px rgba(44,51,74,.05)}
+.m.user{border-radius:18px 18px 5px 18px;background:linear-gradient(135deg,var(--pri),#8176e8)}
+.m.bot{border-radius:18px 18px 18px 5px;background:var(--card);border:1px solid var(--bd)}
+.chip{padding:5px 9px}.quick{padding:8px clamp(18px,5vw,64px);overflow-x:auto;flex-wrap:nowrap}.quick::-webkit-scrollbar{display:none}
+.quick .btn.ghost{white-space:nowrap;border-radius:999px;font-size:12px;padding:8px 12px}
+.input{margin:0;padding:12px clamp(18px,5vw,64px) 18px;border-top:0;background:transparent}.input input{height:52px;border:1px solid var(--bd);box-shadow:0 8px 26px rgba(44,51,74,.07);border-radius:14px}.input .btn{height:52px;padding-inline:22px}
+@media(max-width:760px){.auth{display:block;width:calc(100% - 24px);margin:12px auto}.auth-hero{display:none}.auth-form{min-height:calc(100vh - 24px);display:flex;flex-direction:column;justify-content:center;padding:32px 24px}.app{grid-template-columns:1fr;height:100vh}.side{display:none}.main{height:100vh}.top{height:62px;padding:0 12px}.top #clear{display:none}.msgs{padding:18px 12px}.m{max-width:88%}.quick{padding:8px 12px}.input{padding:10px 12px 14px}.input .btn{padding-inline:14px}}
 </style>
 </head>
 <body>
 
 <div id="auth" class="auth">
-  <h1>📚 Smart Study Companion</h1>
-  <p>Apne notes upload karein. AI agent quiz leta hai, weak topics track karta hai aur revision plan banata hai.</p>
-  <input id="a-name" type="text" placeholder="Name" class="hidden">
-  <input id="a-email" type="email" placeholder="Email">
-  <input id="a-pass" type="password" placeholder="Password (min 6)">
-  <div class="err" id="a-err"></div>
-  <button class="btn full" id="a-btn">Login</button>
-  <div class="link" id="a-toggle">Account nahi hai? Sign up</div>
+  <section class="auth-hero">
+    <div class="auth-badge">✦ AI-powered revision</div>
+    <h1>Study smarter,<br>not harder.</h1>
+    <p>Turn your notes into an active learning partner that answers, quizzes, tracks weak topics, and creates revision plans.</p>
+    <div class="hero-feature"><b>📄</b><div>Personal RAG library<span>Search only the notes you upload</span></div></div>
+    <div class="hero-feature"><b>🎯</b><div>Adaptive practice<span>Track progress and focus on weak topics</span></div></div>
+  </section>
+  <section class="auth-form">
+    <h2>Welcome back</h2>
+    <p class="auth-sub">Sign in to continue your study journey.</p>
+    <input id="a-name" type="text" placeholder="Full name" class="hidden">
+    <input id="a-email" type="email" placeholder="Email address">
+    <input id="a-pass" type="password" placeholder="Password (minimum 6 characters)">
+    <div class="err" id="a-err"></div>
+    <button class="btn full" id="a-btn">Login</button>
+    <div class="link" id="a-toggle">New here? Create an account</div>
+  </section>
 </div>
 
 <div id="app" class="app hidden">
   <aside class="side">
-    <div class="brand">📚 Study Companion</div>
+    <div class="brand">Study Companion</div>
     <div>
-      <h3>My Notes (RAG)</h3>
+      <h3>My library</h3>
       <div id="docs"></div>
       <input type="file" id="file" accept=".pdf,.txt,.md" class="hidden">
-      <button class="btn full" id="upload-btn">+ Upload PDF / TXT</button>
-      <div class="muted" id="up-status" style="margin-top:6px"></div>
+      <button class="btn full" id="upload-btn">＋ Upload notes</button>
+      <div class="muted" id="up-status" style="margin-top:8px"></div>
     </div>
     <div>
       <h3>Topic performance</h3>
-      <div id="topics" class="muted">Abhi koi quiz nahi diya.</div>
+      <div id="topics" class="muted">Complete a quiz to see progress.</div>
     </div>
   </aside>
   <section class="main">
@@ -75,12 +100,12 @@ input[type=text],input[type=email],input[type=password]{width:100%;padding:11px 
       <span><button class="btn ghost" id="clear">Clear chat</button> <button class="btn ghost" id="logout">Logout</button></span></div>
     <div class="msgs" id="msgs"></div>
     <div class="quick">
-      <button class="btn ghost" data-q="Mere notes mein kaun kaun se topics hain? Short summary do.">📄 Summarize my notes</button>
-      <button class="btn ghost" data-q="Mera quiz lo, 5 questions.">📝 Quiz me</button>
+      <button class="btn ghost" data-q="Mere notes mein kaun kaun se topics hain? Short summary do.">📄 Summarize notes</button>
+      <button class="btn ghost" data-q="Mera quiz lo, 5 questions.">📝 Take a quiz</button>
       <button class="btn ghost" data-q="Mere weak topics kaun se hain?">📉 Weak topics</button>
       <button class="btn ghost" data-q="Mera exam 15 din baad hai, meri tayari karwao.">🗓️ Revision plan</button>
     </div>
-    <div class="input"><input id="msg" type="text" placeholder="Sawal poochein ya quiz ke jawab dein (e.g. 1:A, 2:C)..."><button class="btn" id="send">Send</button></div>
+    <div class="input"><input id="msg" type="text" placeholder="Ask from your notes, or answer with 1:A, 2:C..."><button class="btn" id="send">Send</button></div>
   </section>
 </div>
 
@@ -103,8 +128,13 @@ function toggleMode() {
   mode = mode === "login" ? "signup" : "login";
   $("a-name").classList.toggle("hidden", mode === "login");
   $("a-btn").textContent = mode === "login" ? "Login" : "Sign up";
-  $("a-toggle").textContent = mode === "login" ? "Account nahi hai? Sign up" : "Pehle se account hai? Login";
+  $("a-toggle").textContent = mode === "login" ? "New here? Create an account" : "Already have an account? Login";
   $("a-err").textContent = "";
+
+  const formTitle = document.querySelector(".auth-form h2");
+  const formSub = document.querySelector(".auth-form .auth-sub");
+  if (formTitle) formTitle.textContent = mode === "login" ? "Welcome back" : "Create your account";
+  if (formSub) formSub.textContent = mode === "login" ? "Sign in to continue your study journey." : "Start organizing your notes and revision plan.";
 }
 $("a-toggle").onclick = toggleMode;
 
