@@ -138,16 +138,49 @@ function toggleMode() {
 }
 $("a-toggle").onclick = toggleMode;
 
-$("a-btn").onclick = async () => {
+const submitAuth = async () => {
   $("a-err").textContent = "";
+  const email = $("a-email").value.trim().toLowerCase();
+  const password = $("a-pass").value;
+
+  if (!email.includes("@") || !email) {
+    $("a-err").textContent = "Please enter a valid email address.";
+    $("a-email").focus();
+    return;
+  }
+  if (password.length < 6) {
+    $("a-err").textContent = "Password must contain at least 6 characters.";
+    $("a-pass").focus();
+    return;
+  }
+
+  $("a-btn").disabled = true;
+  $("a-btn").textContent = mode === "login" ? "Signing in..." : "Creating account...";
   try {
-    const body = { email: $("a-email").value, password: $("a-pass").value };
-    if (mode === "signup") body.name = $("a-name").value || "Student";
-    const d = await api("/" + mode, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    token = d.token; localStorage.setItem("token", token); localStorage.setItem("name", d.name);
-    start();
-  } catch (e) { $("a-err").textContent = e.message; }
+    const body = { email, password };
+    if (mode === "signup") body.name = $("a-name").value.trim() || "Student";
+    const d = await api("/" + mode, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    token = d.token;
+    localStorage.setItem("token", token);
+    localStorage.setItem("name", d.name);
+    await start();
+  } catch (e) {
+    $("a-err").textContent = e.message === "Failed to fetch"
+      ? "Cannot reach the server. Please try again."
+      : e.message;
+  } finally {
+    $("a-btn").disabled = false;
+    $("a-btn").textContent = mode === "login" ? "Login" : "Sign up";
+  }
 };
+
+$("a-btn").onclick = submitAuth;
+$("a-email").onkeydown = e => { if (e.key === "Enter") $("a-pass").focus(); };
+$("a-pass").onkeydown = e => { if (e.key === "Enter") submitAuth(); };
 
 function logout() { token = null; localStorage.clear(); $("app").classList.add("hidden"); $("auth").classList.remove("hidden"); }
 $("logout").onclick = logout;
